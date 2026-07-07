@@ -55,8 +55,7 @@ export default function Home() {
       setStatus("Radar centered on your location");
     } catch {
       if (!forceMock) {
-        setStatus("Live data unavailable. Showing temporary mock data.");
-        await fetchPollen(lat, lon, radius, true);
+        setStatus("Live data unavailable for this location");
       } else {
         setStatus("Unable to refresh radar data");
       }

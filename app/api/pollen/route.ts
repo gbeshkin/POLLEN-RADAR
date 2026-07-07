@@ -47,12 +47,20 @@ export async function GET(request: NextRequest) {
   }
 
   const samplePoints = generateSamplePoints(lat, lon, radiusKm);
-  const points = await Promise.all(
-    samplePoints.map(async (sample) => {
-      const point = mock ? createMockPoint(sample, lat, lon) : await fetchOpenMeteoPoint(sample);
-      return point;
-    })
-  );
+  let points: PollenPoint[];
+  try {
+    points = await Promise.all(
+      samplePoints.map(async (sample) => {
+        const point = mock ? createMockPoint(sample, lat, lon) : await fetchOpenMeteoPoint(sample);
+        return point;
+      })
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Live pollen data is temporarily unavailable for this location." },
+      { status: 502, headers: { "Cache-Control": "no-store" } }
+    );
+  }
 
   const summary = summarizePoints(points);
   const data: PollenApiResponse = {
@@ -60,15 +68,11 @@ export async function GET(request: NextRequest) {
     points,
     summary
   };
-  const isLiveFallback = !mock && summary.source !== "open-meteo";
-
-  if (!isLiveFallback) {
-    cache.set(cacheKey, { data, expiresAt: Date.now() + cacheTtlMs });
-  }
+  cache.set(cacheKey, { data, expiresAt: Date.now() + cacheTtlMs });
 
   return NextResponse.json(data, {
     headers: {
-      "Cache-Control": isLiveFallback ? "no-store" : "s-maxage=600, stale-while-revalidate=1200"
+      "Cache-Control": "s-maxage=600, stale-while-revalidate=1200"
     }
   });
 }
@@ -81,16 +85,12 @@ async function fetchOpenMeteoPoint(sample: ReturnType<typeof generateSamplePoint
   url.searchParams.set("timezone", "auto");
   url.searchParams.set("forecast_days", "1");
 
-  try {
-    const response = await fetch(url, { next: { revalidate: 1200 } });
-    if (!response.ok) {
-      throw new Error(`Open-Meteo responded ${response.status}`);
-    }
-    const raw = await response.json();
-    return normalizeOpenMeteo(sample, raw);
-  } catch {
-    return createMockPoint(sample, sample.lat, sample.lon, "mock");
+  const response = await fetch(url, { next: { revalidate: 1200 } });
+  if (!response.ok) {
+    throw new Error(`Open-Meteo responded ${response.status}`);
   }
+  const raw = await response.json();
+  return normalizeOpenMeteo(sample, raw);
 }
 
 function normalizeOpenMeteo(sample: ReturnType<typeof generateSamplePoints>[number], raw: any): PollenPoint {
