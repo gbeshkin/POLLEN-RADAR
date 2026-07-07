@@ -60,10 +60,17 @@ export async function GET(request: NextRequest) {
     points,
     summary
   };
+  const isLiveFallback = !mock && summary.source !== "open-meteo";
 
-  cache.set(cacheKey, { data, expiresAt: Date.now() + cacheTtlMs });
+  if (!isLiveFallback) {
+    cache.set(cacheKey, { data, expiresAt: Date.now() + cacheTtlMs });
+  }
 
-  return NextResponse.json(data, { headers: { "Cache-Control": "s-maxage=600, stale-while-revalidate=1200" } });
+  return NextResponse.json(data, {
+    headers: {
+      "Cache-Control": isLiveFallback ? "no-store" : "s-maxage=600, stale-while-revalidate=1200"
+    }
+  });
 }
 
 async function fetchOpenMeteoPoint(sample: ReturnType<typeof generateSamplePoints>[number]): Promise<PollenPoint> {
