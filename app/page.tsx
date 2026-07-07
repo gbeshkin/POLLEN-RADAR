@@ -44,9 +44,10 @@ export default function Home() {
         lat: String(lat),
         lon: String(lon),
         radiusKm: String(radius),
-        mock: String(forceMock)
+        mock: String(forceMock),
+        ts: String(Date.now())
       });
-      const response = await fetch(`/api/pollen?${params.toString()}`);
+      const response = await fetch(`/api/pollen?${params.toString()}`, { cache: "no-store" });
       if (!response.ok) throw new Error("Pollen API failed");
       const nextData = (await response.json()) as PollenApiResponse;
       setData(nextData);
