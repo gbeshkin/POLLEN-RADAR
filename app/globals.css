@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  background: #020604;
+  --font-radar: "Courier New";
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(32, 255, 136, 0.09), transparent 35%),
+    linear-gradient(135deg, #020604 0%, #06110b 48%, #040807 100%);
+  color: #d7ffe8;
+  font-family: var(--font-radar), ui-monospace, monospace;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.radar-panel {
+  border: 1px solid rgba(32, 255, 136, 0.28);
+  background: linear-gradient(180deg, rgba(5, 20, 13, 0.86), rgba(2, 7, 5, 0.84));
+  box-shadow: 0 0 22px rgba(32, 255, 136, 0.1), inset 0 0 24px rgba(32, 255, 136, 0.05);
+  backdrop-filter: blur(12px);
+}
+
+.scanlines::after {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mix-blend-mode: overlay;
+  opacity: 0.42;
+}
+
+.control {
+  border: 1px solid rgba(32, 255, 136, 0.24);
+  background: rgba(1, 10, 6, 0.82);
+  color: #dcffe9;
+  outline: none;
+}
+
+.control:focus {
+  border-color: rgba(32, 255, 136, 0.76);
+  box-shadow: 0 0 0 2px rgba(32, 255, 136, 0.16);
+}
+
+.radar-button {
+  border: 1px solid rgba(32, 255, 136, 0.38);
+  background: linear-gradient(180deg, rgba(24, 120, 68, 0.58), rgba(7, 44, 25, 0.78));
+  color: #effff5;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.radar-button:hover {
+  border-color: rgba(32, 255, 136, 0.82);
+  box-shadow: 0 0 18px rgba(32, 255, 136, 0.18);
+  transform: translateY(-1px);
+}
+
+.tiny-label {
+  color: rgba(215, 255, 232, 0.66);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
